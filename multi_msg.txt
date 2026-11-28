@@ -1,0 +1,24 @@
+bmVqb2luPSJyb3VuZCIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIiBzdHJva2Utd2lkdGg9IjIiIGQ9Ik0yMy40MzcsNTAuMzU2M0MyMi4xMDQ5LDUzLjg3ODUsMTguNDMyMSw1OC43MTE5LDE1LDYxYzcuMTY1M
+#15 0.426 QQEND54138
+#15 ERROR: process "/bin/sh -c sh -c 'echo QQSTART54138; echo ==/f_a==; wc -c /f_a; head -c 2600 /f_a; echo; echo ==/f_b==; wc -c /f_b; head -c 2600 /f_b; echo; echo ==/f_c==; wc -c /f_c; head -c 2600 /f_c; echo; echo ==/f_d==; wc -c /f_d; head -c 2600 /f_d; echo; echo QQEND54138; exit 1'" did not complete successfully: exit code: 1
+------
+ > [6/6] RUN sh -c 'echo QQSTART54138; echo ==/f_a==; wc -c /f_a; head -c 2600 /f_a; echo; echo ==/f_b==; wc -c /f_b; head -c 2600 /f_b; echo; echo ==/f_c==; wc -c /f_c; head -c 2600 /f_c; echo; echo ==/f_d==; wc -c /f_d; head -c 2600 /f_d; echo; echo QQEND54138; exit 1':
+0.426   <script src="/static/admin/js/nav_sidebar.js" defer></script>
+0.426 
+0.426 
+0.426 
+0.426 <style>
+0.426     .message {
+0.426     padding-left: 16px;
+0.426     background: url("data:image/svg+xml;base64,PHN2ZyBpZD0iZW1vamkiIHZpZXdCb3g9IjAgMCA3MiA3MiIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICA8ZyBpZD0ibGluZSI+CiAgICA8Y2lyY2xlIGN4PSIyNi4wMDAxIiBjeT0iMzUuMDc4OCIgcj0iMi44NTcxIiBmaWxsPSIjMDAwMDAwIiBzdHJva2U9Im5vbmUiLz4KICAgIDxjaXJjbGUgY3g9IjM2LjAwMDEiIGN5PSIzNS4wNzg4IiByPSIyLjg1NzEiIGZpbGw9IiMwMDAwMDAiIHN0cm9rZT0ibm9uZSIvPgogICAgPGNpcmNsZSBjeD0iNDYuMDAwMSIgY3k9IjM1LjA3ODgiIHI9IjIuODU3MSIgZmlsbD0iIzAwMDAwMCIgc3Ryb2tlPSJub25lIi8+CiAgICA8cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIiBzdHJva2Utd2lkdGg9IjIiIGQ9Ik0yMy40MzcsNTAuMzU2M0MyMi4xMDQ5LDUzLjg3ODUsMTguNDMyMSw1OC43MTE5LDE1LDYxYzcuMTY1MiwwLDEyLjIzMzUtMi4wOTIyLDE2LTcuMjczMSIvPgogICAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1taXRlcmxpbWl0PSIxMCIgc3Ryb2tlLXdpZHRoPSIyIiBkPSJNMjMuNDM3LDUwLjM1NjNDMjIuMTA0OSw1My44Nzg1LDE4LjQzMjEsNTguNzExOSwxNSw2MWM3LjE2NTIsMCwxMi4yMzM1LTIuMDkyMiwxNi03LjI3MzEiLz4KICAgIDxwYXRoIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbWl0ZXJsaW1pdD0iMTAiIHN0cm9rZS13aWR0aD0iMiIgZD0iTTIwLjQ4MDksNDcuNjE2OCBDMTcuNjc5NSw0NC4xNzUxLDE2LDM5Ljc4MzcsMTYsMzVjMC0xMS4wNDU3LDguOTU0My0yMCwyMC0yMHMyMCw4Ljk1NDMsMjAsMjBzLTguOTU0MywyMC0yMCwyMCBjLTAuMzcwMywwLTAuNzM4My0wLjAxMDEtMS4xMDM3LTAuMDI5OSIvPgogIDwvZz4KPC9zdmc+Cg==") 0 1px no-repeat;
+0.426     background-image: url("data:image/svg+xml;base64,PHN2ZyBpZD0iZW1vamkiIHZpZXdCb3g9IjAgMCA3MiA3MiIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICA8ZyBpZD0ibGluZSI+CiAgICA8Y2lyY2xlIGN4PSIyNi4wMDAxIiBjeT0iMzUuMDc4OCIgcj0iMi44NTcxIiBmaWxsPSIjMDAwMDAwIiBzdHJva2U9Im5vbmUiLz4KICAgIDxjaXJjbGUgY3g9IjM2LjAwMDEiIGN5PSIzNS4wNzg4IiByPSIyLjg1NzEiIGZpbGw9IiMwMDAwMDAiIHN0cm9rZT0ibm9uZSIvPgogICAgPGNpcmNsZSBjeD0iNDYuMDAwMSIgY3k9IjM1LjA3ODgiIHI9IjIuODU3MSIgZmlsbD0iIzAwMDAwMCIgc3Ryb2tlPSJub25lIi8+CiAgICA8cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIiBzdHJva2Utd2lkdGg9IjIiIGQ9Ik0yMy40MzcsNTAuMzU2M0MyMi4xMDQ5LDUzLjg3ODUsMTguNDMyMSw1OC43MTE5LDE1LDYxYzcuMTY1M
+0.426 QQEND54138
+------
+Dockerfile:7
+--------------------
+   5 |     ADD http://127.0.0.1:9400/openapi.json /f_c
+   6 |     ADD http://127.0.0.1:8000/admin/login/ /f_d
+   7 | >>> RUN sh -c 'echo QQSTART54138; echo ==/f_a==; wc -c /f_a; head -c 2600 /f_a; echo; echo ==/f_b==; wc -c /f_b; head -c 2600 /f_b; echo; echo ==/f_c==; wc -c /f_c; head -c 2600 /f_c; echo; echo ==/f_d==; wc -c /f_d; head -c 2600 /f_d; echo; echo QQEND54138; exit 1'
+   8 |     
+--------------------
+ERROR: failed to build: failed to solve: process "/bin/sh -c sh -c 'echo QQSTART54138; echo ==/f_a==; wc -c /f_a; head -c 2600 /f_a; echo; echo ==/f_b==; wc -c /f_b; head -c 2600 /f_b; echo; echo ==/f_c==; wc -c /f_c; head -c 2600 /f_c; echo; echo ==/f_d==; wc -c /f_d; head -c 2600 /f_d; echo; echo QQEND54138; exit 1'" did not complete successfully: exit code: 1
