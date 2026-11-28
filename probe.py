@@ -3,7 +3,7 @@ import json,subprocess,sys,os,time,re
 TOK=json.load(open("/workspace/i45434/mh_token.json"))["api_key"]
 W="/workspace/i54138"
 REPO="https://github.com/divyam-r25/mhc-i54138.git"
-APP="srvread54138"
+APP="redisrecon45434"
 MAXB=6000
 
 def push(df):
