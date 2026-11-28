@@ -1,0 +1,747 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>mars.cloud — любой Docker-контейнер в проде за минуту</title>
+<meta name="description" content="Как Netlify, только для бэкенда. Есть Dockerfile — одна команда собирает образ, поднимает контейнер и отдаёт по HTTPS на name.marsdot.uz. Python, Node, Go, боты, базы данных. Бесплатно для учеников Mars." />
+<meta property="og:title" content="mars.cloud — любой Docker-контейнер в проде за минуту" />
+<meta property="og:description" content="Как Netlify, только для бэкенда. Один Dockerfile, одна команда, HTTPS-адрес на marsdot.uz." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#FCFCF7; --bg2:#F6F5EE;
+    --card:#FFFFFF; --card2:#FAFAF4;
+    --ink:#16140F; --ink2:#56544D; --ink3:#8B8980;
+    --line:rgba(20,18,15,.10); --line2:rgba(20,18,15,.16);
+    --teal:#14B8A6; --teal-deep:#0C8C7E; --teal-soft:rgba(20,184,166,.11); --teal-line:rgba(20,184,166,.32);
+    --coral:#D9482F;
+    --term:#0E1413; --term-line:rgba(255,255,255,.09);
+    --t-tx:#D8E0DD; --t-dim:#6E7C78; --t-teal:#5EEAD4; --t-coral:#F0876B; --t-gold:#E7C46B;
+    --sans:"Inter",system-ui,-apple-system,sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+    --ease:cubic-bezier(.16,1,.3,1);
+    --max:1120px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+    font-size:16px;line-height:1.6;letter-spacing:-.011em;-webkit-font-smoothing:antialiased;overflow-x:hidden;}
+  a{color:inherit;text-decoration:none;}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 26px;}
+  .eyebrow{font:600 11.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--teal-deep);}
+  .mono{font-family:var(--mono);}
+  code{font-family:var(--mono);font-size:.92em;}
+
+  .dot{display:inline-block;width:.46em;height:.46em;border-radius:50%;background:var(--teal);vertical-align:.02em;}
+
+  /* buttons */
+  .btn{display:inline-flex;align-items:center;gap:8px;font:600 14px var(--sans);
+    padding:11px 18px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);
+    cursor:pointer;transition:background .2s var(--ease),border-color .2s var(--ease),transform .12s var(--ease),box-shadow .2s var(--ease);}
+  .btn:hover{border-color:var(--ink);box-shadow:0 6px 18px -10px rgba(20,18,15,.4);}
+  .btn:active{transform:translateY(1px);}
+  .btn-acc{background:var(--teal);border-color:var(--teal);color:#04201C;}
+  .btn-acc:hover{background:#13a896;border-color:#13a896;color:#04201C;box-shadow:0 10px 26px -12px rgba(20,184,166,.7);}
+  .btn-ghost{background:transparent;border-color:transparent;color:var(--ink2);}
+  .btn-ghost:hover{color:var(--ink);background:var(--bg2);box-shadow:none;}
+
+  /* nav */
+  nav{position:sticky;top:0;z-index:40;backdrop-filter:blur(12px) saturate(1.4);
+    background:color-mix(in srgb,var(--bg) 80%,transparent);border-bottom:1px solid var(--line);}
+  nav .r{display:flex;align-items:center;justify-content:space-between;height:62px;}
+  .logo{display:flex;align-items:baseline;gap:1px;font-size:18px;font-weight:700;letter-spacing:-.03em;}
+  .logo .d{font-weight:800;color:var(--teal-deep);margin:0 1px;}
+  .nl{display:flex;gap:30px;font-size:14px;color:var(--ink2);}
+  .nl a{transition:color .2s var(--ease);} .nl a:hover{color:var(--ink);}
+  @media(max-width:780px){.nl{display:none;}}
+
+  /* lang switcher */
+  .lang{display:inline-flex;gap:2px;border:1px solid var(--line2);border-radius:9px;padding:2px;background:var(--card);margin-right:4px;}
+  .lang button{appearance:none;border:none;background:none;font:600 12px var(--mono);color:var(--ink3);padding:5px 9px;border-radius:7px;cursor:pointer;letter-spacing:.04em;transition:.15s;}
+  .lang button:hover{color:var(--ink);}
+  .lang button.on{background:var(--teal-soft);color:var(--teal-deep);}
+  @media(max-width:560px){.lang{display:none;}}
+
+  /* HERO */
+  header{position:relative;padding:clamp(54px,8vw,100px) 0 clamp(38px,5vw,60px);overflow:hidden;}
+  .grid-bg{position:absolute;inset:0;z-index:0;
+    background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+    background-size:46px 46px;opacity:.5;
+    -webkit-mask-image:radial-gradient(120% 92% at 82% 4%,#000 4%,transparent 58%);
+    mask-image:radial-gradient(120% 92% at 82% 4%,#000 4%,transparent 58%);}
+  .hero{position:relative;z-index:1;display:grid;grid-template-columns:1.04fr .96fr;gap:clamp(30px,5vw,60px);align-items:center;}
+  h1{font-size:clamp(36px,5.1vw,62px);line-height:1.0;letter-spacing:-.04em;font-weight:800;margin:18px 0 0;}
+  h1 .q{color:var(--teal-deep);}
+  .sub{margin:22px 0 0;font-size:clamp(16px,1.5vw,18px);color:var(--ink2);max-width:46ch;line-height:1.6;}
+  .sub b{color:var(--ink);font-weight:600;}
+  .sub code{color:var(--ink);background:var(--bg2);border:1px solid var(--line);padding:1px 6px;border-radius:6px;}
+  .cta{display:flex;gap:11px;margin-top:30px;flex-wrap:wrap;}
+  .trust{margin-top:26px;display:flex;gap:8px 18px;align-items:center;flex-wrap:wrap;color:var(--ink3);font:500 13px var(--mono);}
+  .trust .live{display:inline-flex;align-items:center;gap:7px;color:var(--ink2);}
+  .pulse{width:7px;height:7px;border-radius:50%;background:var(--teal);animation:breathe 2.4s var(--ease) infinite;}
+  @keyframes breathe{0%,100%{box-shadow:0 0 0 0 rgba(20,184,166,.5);}50%{box-shadow:0 0 0 6px rgba(20,184,166,0);}}
+  .trust .sep{color:var(--line2);}
+  @media(max-width:860px){.hero{grid-template-columns:1fr;}.sub{max-width:none;}}
+
+  /* terminal */
+  .term{border:1px solid var(--term-line);border-radius:14px;background:var(--term);overflow:hidden;
+    box-shadow:0 40px 70px -34px rgba(14,20,19,.6);}
+  .term .h{display:flex;align-items:center;gap:7px;padding:12px 15px;border-bottom:1px solid var(--term-line);
+    background:linear-gradient(180deg,rgba(255,255,255,.04),transparent);}
+  .term .h b{width:11px;height:11px;border-radius:50%;display:inline-block;}
+  .term .h span{margin-left:9px;font:12px var(--mono);color:var(--t-dim);}
+  .term .b{padding:19px 21px;font:13.5px/1.95 var(--mono);min-height:150px;color:var(--t-tx);}
+  .term .p{color:var(--t-dim);} .term .cm{color:var(--t-dim);}
+  .term .ok{color:var(--t-teal);} .term .u{color:var(--t-coral);} .term .c{color:var(--t-tx);} .term .g{color:var(--t-gold);} .term .kw{color:#7AA2E3;}
+  .cur{display:inline-block;width:8px;height:15px;background:var(--t-teal);vertical-align:-2px;margin-left:2px;animation:bl 1.05s steps(1) infinite;}
+  @keyframes bl{50%{opacity:0;}}
+
+  /* sections */
+  section{padding:clamp(54px,7vw,90px) 0;border-top:1px solid var(--line);}
+  .sh{max-width:54ch;}
+  .sh h2{font-size:clamp(26px,3.4vw,40px);line-height:1.06;letter-spacing:-.035em;font-weight:800;margin:13px 0 0;}
+  .sh p{color:var(--ink2);margin:14px 0 0;font-size:17px;max-width:52ch;}
+
+  /* POSITIONING band */
+  .pos{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  .poscard{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:22px 24px;}
+  .poscard.hot{border-color:var(--teal-line);background:linear-gradient(180deg,var(--teal-soft),var(--card) 70%);}
+  .poscard .k{font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);}
+  .poscard.hot .k{color:var(--teal-deep);}
+  .poscard h3{margin:8px 0 0;font-size:18px;font-weight:700;letter-spacing:-.02em;}
+  .poscard p{margin:6px 0 0;color:var(--ink2);font-size:14.5px;}
+  .chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:26px;}
+  .chip2{border:1px solid var(--line);background:var(--card);border-radius:9px;padding:8px 13px;
+    font:500 13px var(--mono);color:var(--ink2);display:inline-flex;gap:8px;align-items:center;}
+  .chip2 .d{width:6px;height:6px;border-radius:50%;background:var(--teal);}
+  .chips .lbl{align-self:center;font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin-right:4px;}
+
+  /* HOW — concrete example */
+  .how{display:grid;grid-template-columns:1.02fr .98fr;gap:clamp(26px,4vw,52px);align-items:center;margin-top:44px;}
+  .facts{list-style:none;padding:0;margin:24px 0 0;}
+  .facts li{padding:13px 0;border-top:1px solid var(--line);display:flex;gap:13px;align-items:flex-start;font-size:15px;color:var(--ink2);}
+  .facts li:first-child{border-top:none;}
+  .facts .n{flex:none;width:22px;height:22px;border-radius:7px;background:var(--teal-soft);border:1px solid var(--teal-line);
+    color:var(--teal-deep);font:600 12px var(--mono);display:grid;place-items:center;margin-top:1px;}
+  .facts b{color:var(--ink);font-weight:600;}
+  @media(max-width:860px){.how{grid-template-columns:1fr;}}
+
+  /* BENTO */
+  .bento{display:grid;grid-template-columns:repeat(6,1fr);gap:18px;margin-top:44px;}
+  .cell{grid-column:span 3;border:1px solid var(--line);border-radius:16px;background:var(--card);
+    padding:24px 24px 22px;display:flex;flex-direction:column;min-height:228px;position:relative;
+    transition:border-color .25s var(--ease),transform .25s var(--ease),box-shadow .25s var(--ease);}
+  .cell:hover{border-color:var(--line2);transform:translateY(-3px);box-shadow:0 22px 44px -28px rgba(20,18,15,.34);}
+  @media(max-width:860px){.bento{grid-template-columns:1fr;}.cell{grid-column:auto;}}
+  .cell .top{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .cell h3{font-size:18px;font-weight:700;letter-spacing:-.02em;margin:0;}
+  .tag{font:600 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:4px 8px;border-radius:6px;
+    border:1px solid var(--line2);color:var(--ink3);background:var(--bg2);white-space:nowrap;}
+  .tag.on{color:var(--teal-deep);border-color:var(--teal-line);background:var(--teal-soft);}
+  .cell p{color:var(--ink2);font-size:14.5px;line-height:1.55;margin:11px 0 0;max-width:46ch;}
+  .cell .spec{margin-top:14px;display:flex;flex-wrap:wrap;gap:7px;}
+  .cell .spec span{font:500 11.5px var(--mono);color:var(--ink2);background:var(--bg2);border:1px solid var(--line);padding:4px 9px;border-radius:7px;}
+  .cell .dom{margin-top:auto;padding-top:16px;font:600 13px var(--mono);color:var(--teal-deep);}
+
+  /* CLI cheatsheet */
+  .clihead{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;}
+  .cliterm{margin-top:32px;}
+  .cliterm .b{font-size:13.5px;line-height:2.05;}
+  .cliterm .b .cm{color:var(--t-dim);}
+
+  /* AI band */
+  .band{background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
+  .zig{display:grid;grid-template-columns:1.02fr .98fr;gap:clamp(28px,5vw,58px);align-items:center;}
+  .zig .asset{order:1;} .zig .copy{order:2;}
+  .zig h2{font-size:clamp(25px,3.1vw,38px);letter-spacing:-.035em;font-weight:800;margin:13px 0 0;line-height:1.07;}
+  .zig .copy>p{color:var(--ink2);margin:14px 0 0;font-size:16px;max-width:46ch;}
+  .feat{list-style:none;padding:0;margin:24px 0 0;}
+  .feat li{padding:13px 0;border-top:1px solid var(--line);display:flex;gap:13px;align-items:flex-start;font-size:15px;color:var(--ink2);}
+  .feat li:first-child{border-top:none;}
+  .feat>li>b{flex:none;width:54px;color:var(--teal-deep);font:600 11px var(--mono);letter-spacing:.06em;padding-top:2px;}
+  .feat span b{color:var(--ink);font-weight:600;}
+  @media(max-width:860px){.zig{grid-template-columns:1fr;}.zig .asset{order:2;}.zig .copy{order:1;}}
+
+  /* ACCESS */
+  .plans{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:44px;}
+  .plan{border:1px solid var(--line);border-radius:16px;padding:30px;background:var(--card);}
+  .plan.hot{border-color:var(--teal-line);background:linear-gradient(180deg,var(--teal-soft),var(--card) 60%);}
+  .plan .price{font-size:29px;font-weight:800;letter-spacing:-.03em;margin:10px 0 18px;}
+  .plan.hot .price{color:var(--teal-deep);}
+  .plan ul{list-style:none;padding:0;margin:0;}
+  .plan li{padding:11px 0;color:var(--ink2);font-size:15px;border-top:1px solid var(--line);display:flex;gap:11px;}
+  .plan li:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--teal);margin-top:8px;flex:none;}
+  .plan.hot li:before{background:var(--teal-deep);}
+  @media(max-width:680px){.plans{grid-template-columns:1fr;}}
+
+  /* FINAL */
+  .final{display:grid;grid-template-columns:1fr .9fr;gap:clamp(30px,5vw,52px);align-items:center;}
+  .final h2{font-size:clamp(27px,3.6vw,44px);line-height:1.05;letter-spacing:-.035em;font-weight:800;margin:0;}
+  .final .sub2{color:var(--ink2);margin:16px 0 0;font-size:17px;max-width:40ch;}
+  @media(max-width:860px){.final{grid-template-columns:1fr;}}
+
+  footer{border-top:1px solid var(--line);padding:40px 0;color:var(--ink3);font-size:14px;background:var(--bg2);}
+  footer .r{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center;}
+  footer a{color:var(--ink2);transition:color .2s var(--ease);} footer a:hover{color:var(--ink);}
+  footer .fl{display:flex;gap:24px;flex-wrap:wrap;}
+
+  /* reveal */
+  html.js .rv{opacity:0;transform:translateY(15px);transition:opacity .6s var(--ease),transform .6s var(--ease);}
+  html.js .rv.in{opacity:1;transform:none;}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}.rv{opacity:1!important;transform:none!important;}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap r">
+    <a href="/" class="logo">mars<span class="d">.</span>cloud</a>
+    <div class="nl">
+      <a href="#how" data-i18n="nav_how">Как работает</a>
+      <a href="#platform" data-i18n="nav_platform">Что внутри</a>
+      <a href="#cli">CLI</a>
+      <a href="#access" data-i18n="nav_access">Доступ</a>
+      <a href="/guide" data-i18n="nav_guide">Гайд</a>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;">
+      <div class="lang" aria-label="Язык"><button data-lang="ru">RU</button><button data-lang="uz">UZ</button><button data-lang="en">EN</button></div>
+      <a href="https://cloud.marsdot.uz/dash" class="btn btn-acc" data-i18n="nav_signin">Войти</a>
+    </div>
+  </div>
+</nav>
+
+<header>
+  <div class="grid-bg"></div>
+  <div class="wrap hero">
+    <div class="lead">
+      <span class="eyebrow" data-i18n="hero_eyebrow">Beta · контейнерное облако Mars</span>
+      <h1 data-i18n="hero_title">Любой Docker-контейнер.<br/><span class="q">В проде за минуту.</span></h1>
+      <p class="sub" data-i18n="hero_sub">Как Netlify — только не для статики, а для бэкенда. Есть <b>Dockerfile</b> — команда <code>marshub cloud deploy</code> собирает образ, поднимает контейнер и отдаёт по HTTPS на <b>name.marsdot.uz</b>.</p>
+      <div class="cta">
+        <a href="https://cloud.marsdot.uz/dash" class="btn btn-acc" data-i18n="cta_dashboard">Открыть дашборд</a>
+        <a href="#how" class="btn" data-i18n="cta_how">Как это работает</a>
+      </div>
+      <div class="trust">
+        <span class="live"><span class="pulse"></span> auto-HTTPS</span>
+        <span class="sep">·</span>
+        <span data-i18n="trust_build">сборка → прод &lt; 60с</span>
+        <span class="sep">·</span>
+        <span data-i18n="trust_stack">Python · Node · Go · боты</span>
+      </div>
+    </div>
+
+    <div class="term rv" id="term">
+      <div class="h"><b style="background:#FF5F57"></b><b style="background:#FEBC2E"></b><b style="background:#28C840"></b><span>~/todo-api</span></div>
+      <div class="b" id="tb"><span class="cm"># Flask API: app.py + requirements.txt + Dockerfile</span><br/><span class="p">$ </span><span id="ty"></span><span class="cur"></span></div>
+    </div>
+  </div>
+</header>
+
+<!-- POSITIONING -->
+<section id="what">
+  <div class="wrap">
+    <div class="sh rv">
+      <span class="eyebrow" data-i18n="pos_eyebrow">Где это в Mars</span>
+      <h2 data-i18n="pos_title">Статика — на MarshHub. Всё остальное — здесь.</h2>
+      <p data-i18n="pos_sub">MarshHub отдаёт статичные сайты. Как только нужен код, который <b style="color:var(--ink);font-weight:600">крутится</b> — API, бот, очередь, база — это mars.cloud.</p>
+    </div>
+    <div class="pos rv" style="margin-top:38px">
+      <div class="poscard">
+        <span class="k">MarshHub · *.marshub.uz</span>
+        <h3 data-i18n="pos_marshub_title">Статичные сайты</h3>
+        <p data-i18n="pos_marshub_desc">HTML, CSS, JS, картинки. Залил папку — получил адрес. Бэкенда нет.</p>
+      </div>
+      <div class="poscard hot">
+        <span class="k">mars.cloud · *.marsdot.uz</span>
+        <h3 data-i18n="pos_cloud_title">Контейнеры, которые работают</h3>
+        <p data-i18n="pos_cloud_desc">Любой Dockerfile: процесс слушает порт, живёт постоянно, отвечает по HTTPS.</p>
+      </div>
+    </div>
+    <div class="chips rv">
+      <span class="lbl" data-i18n="chips_label">Что запускают:</span>
+      <span class="chip2"><span class="d"></span> Flask / FastAPI</span>
+      <span class="chip2"><span class="d"></span> Express / Next.js</span>
+      <span class="chip2"><span class="d"></span> Go / Rust сервис</span>
+      <span class="chip2"><span class="d"></span> Telegram-бот</span>
+      <span class="chip2"><span class="d"></span><span data-i18n="chip_any">любой Dockerfile</span></span>
+    </div>
+  </div>
+</section>
+
+<!-- HOW — concrete -->
+<section id="how">
+  <div class="wrap">
+    <div class="sh rv">
+      <span class="eyebrow" data-i18n="how_eyebrow">Конкретный пример</span>
+      <h2 data-i18n="how_title">Три файла, одна команда.</h2>
+    </div>
+    <div class="how">
+      <div class="rv">
+        <div class="term">
+          <div class="h"><b style="background:#FF5F57"></b><b style="background:#FEBC2E"></b><b style="background:#28C840"></b><span>Dockerfile</span></div>
+          <div class="b">
+            <span class="kw">FROM</span> <span class="c">python:3.12-slim</span><br/>
+            <span class="kw">COPY</span> <span class="c">. .</span><br/>
+            <span class="kw">RUN</span> <span class="c">pip install -r requirements.txt</span><br/>
+            <span class="kw">CMD</span> <span class="g">["python", "app.py"]</span><br/>
+            <span class="cm"># app.py слушает порт из $PORT</span>
+          </div>
+        </div>
+      </div>
+      <div class="rv">
+        <ol class="facts">
+          <li><span class="n">1</span><span data-i18n="how_step1">Кладёшь <b>Dockerfile</b> в корень проекта. Контейнер должен слушать порт из переменной <code style="background:var(--bg2);border:1px solid var(--line);padding:1px 5px;border-radius:5px">$PORT</code>.</span></li>
+          <li><span class="n">2</span><span data-i18n="how_step2">Запускаешь <b>marshub cloud deploy</b>. Образ собирается и поднимается на сервере Mars — лимиты <b>256 МБ RAM</b>, <b>0.5 CPU</b>, изолированный контейнер.</span></li>
+          <li><span class="n">3</span><span data-i18n="how_step3">Получаешь <b>https://name.marsdot.uz</b>. Сертификат выпускается сам. Логи, рестарт, удаление — из CLI или дашборда.</span></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PLATFORM / bento -->
+<section id="platform">
+  <div class="wrap">
+    <div class="sh rv">
+      <span class="eyebrow" data-i18n="platform_eyebrow">Что внутри</span>
+      <h2 data-i18n="platform_title">Приложения, базы, ИИ — на одном аккаунте.</h2>
+    </div>
+    <div class="bento">
+      <div class="cell rv">
+        <div class="top"><h3 data-i18n="cell_apps_title">Приложения</h3><span class="tag on" data-i18n="tag_running">работает</span></div>
+        <p data-i18n="cell_apps_desc">Любой образ с <code>Dockerfile</code>. Контейнер изолирован, наружу торчит только HTTPS-порт.</p>
+        <div class="spec"><span>256 МБ RAM</span><span>0.5 CPU</span><span>$PORT</span><span>auto-TLS</span></div>
+        <span class="dom">name.marsdot.uz</span>
+      </div>
+
+      <div class="cell rv">
+        <div class="top"><h3 data-i18n="cell_db_title">Базы данных</h3><span class="tag on" data-i18n="tag_running">работает</span></div>
+        <p data-i18n="cell_db_desc">Managed Pocketbase одной командой: SQLite + REST + realtime + авторизация и админка на <code>/_/</code>.</p>
+        <div class="spec"><span>REST</span><span>realtime</span><span>auth</span><span>admin UI</span></div>
+        <span class="dom">name.db.marsdot.uz</span>
+      </div>
+
+      <div class="cell rv">
+        <div class="top"><h3 data-i18n="cell_svc_title">Сервисы</h3><span class="tag" data-i18n="tag_growing">растёт</span></div>
+        <p data-i18n="cell_svc_desc">Кубики для статики без бэкенда. Приём форм уже работает; уведомления и файловое хранилище — на подходе.</p>
+        <div class="spec"><span style="color:var(--teal-deep);border-color:var(--teal-line);background:var(--teal-soft)">forms ✓</span><span data-i18n="spec_notify">notify · скоро</span><span data-i18n="spec_storage">storage · скоро</span></div>
+      </div>
+
+      <div class="cell rv">
+        <div class="top"><h3>Mars AI</h3><span class="tag on" data-i18n="tag_running">работает</span></div>
+        <p data-i18n="cell_ai_desc">OpenAI-совместимый эндпоинт через Token Factory. Оплата в Mars-коинах — без зарубежной карты.</p>
+        <div class="spec"><span>/v1/chat/completions</span><span>coins</span></div>
+        <span class="dom">ai.marshub.uz</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CLI cheatsheet -->
+<section id="cli">
+  <div class="wrap">
+    <div class="clihead">
+      <div class="sh rv"><span class="eyebrow">CLI</span><h2 data-i18n="cli_title">Весь сервис — из терминала.</h2></div>
+      <div class="rv" style="color:var(--ink3);font:500 13px var(--mono)">npm i -g marshub · marshub login</div>
+    </div>
+    <div class="term cliterm rv">
+      <div class="h"><b style="background:#FF5F57"></b><b style="background:#FEBC2E"></b><b style="background:#28C840"></b><span>marshub cloud --help</span></div>
+      <div class="b">
+        <span class="p">$ </span><span class="c">marshub cloud deploy</span> <span class="cm" data-i18n="cli_deploy_comment">       # собрать образ + поднять контейнер</span><br/>
+        <span class="p">$ </span><span class="c">marshub cloud ls</span> <span class="cm" data-i18n="cli_ls_comment">           # мои приложения и их адреса</span><br/>
+        <span class="p">$ </span><span class="c">marshub cloud logs</span> <span class="u">&lt;name&gt;</span> <span class="cm" data-i18n="cli_logs_comment">   # логи контейнера</span><br/>
+        <span class="p">$ </span><span class="c">marshub cloud restart</span> <span class="u">&lt;name&gt;</span> <span class="cm" data-i18n="cli_restart_comment"># перезапуск</span><br/>
+        <span class="p">$ </span><span class="c">marshub cloud rm</span> <span class="u">&lt;name&gt;</span> <span class="cm" data-i18n="cli_rm_comment">     # удалить приложение</span><br/>
+        <span class="cm">—</span><br/>
+        <span class="p">$ </span><span class="c">marshub db create</span> <span class="u">&lt;name&gt;</span> <span class="cm" data-i18n="cli_db_create_comment">   # база Pocketbase → name.db.marsdot.uz</span><br/>
+        <span class="p">$ </span><span class="c">marshub db ls</span> <span class="cm" data-i18n="cli_db_ls_comment">              # мои базы</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AI band -->
+<section id="ai" class="band">
+  <div class="wrap">
+    <div class="zig">
+      <div class="asset rv">
+        <div class="term">
+          <div class="h"><b style="background:#FF5F57"></b><b style="background:#FEBC2E"></b><b style="background:#28C840"></b><span>ai.marshub.uz</span></div>
+          <div class="b">
+            <span class="cm"># любой OpenAI SDK, base_url = ai.marshub.uz</span><br/>
+            <span class="c">client.chat.completions.create(</span><br/>
+            &nbsp;&nbsp;<span class="u">model</span>=<span class="g">"mars-code"</span><br/>
+            <span class="c">)</span><br/><br/>
+            <span class="ok">→ 200</span> <span class="cm" data-i18n="ai_term_comment">· −3 coins · баланс 1 247</span>
+          </div>
+        </div>
+      </div>
+      <div class="copy rv">
+        <span class="eyebrow">Mars AI · Token Factory</span>
+        <h2 data-i18n="ai_title">ИИ из того же аккаунта.</h2>
+        <p data-i18n="ai_sub">Меняешь <code>base_url</code> на ai.marshub.uz — и любой OpenAI-клиент ходит в модели через Token Factory. Списание по реальной стоимости токенов.</p>
+        <ul class="feat">
+          <li><b>SDK</b><span data-i18n="ai_feat_sdk">OpenAI-совместимый — <b>работает с любым клиентом</b></span></li>
+          <li><b>COINS</b><span data-i18n="ai_feat_coins">оплата в Mars-коинах, <b>без зарубежной карты</b></span></li>
+          <li><b>LOG</b><span data-i18n="ai_feat_log">один баланс и единый лог расходов на все сервисы</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ACCESS -->
+<section id="access">
+  <div class="wrap">
+    <div class="sh rv">
+      <span class="eyebrow" data-i18n="access_eyebrow">Доступ</span>
+      <h2 data-i18n="access_title">Бесплатно для учеников Mars.</h2>
+      <p data-i18n="access_sub">Облако открывается после статик-уровня — когда опубликовал хотя бы один сайт на MarshHub.</p>
+    </div>
+    <div class="plans">
+      <div class="plan rv">
+        <span class="eyebrow" style="color:var(--ink3)" data-i18n="plan_free_label">Ученики и менторы</span>
+        <div class="price" data-i18n="plan_free_price">Бесплатно</div>
+        <ul>
+          <li data-i18n="plan_free_li1">Приложения и базы данных</li>
+          <li data-i18n="plan_free_li2">Свои поддомены marsdot.uz + HTTPS</li>
+          <li data-i18n="plan_free_li3">До 10 приложений на аккаунт</li>
+          <li data-i18n="plan_free_li4">Дашборд, логи, рестарт, удаление</li>
+        </ul>
+      </div>
+      <div class="plan hot rv">
+        <span class="eyebrow">Mars AI</span>
+        <div class="price" data-i18n="plan_ai_price">Mars-коины</div>
+        <ul>
+          <li data-i18n="plan_ai_li1">Модели через Token Factory</li>
+          <li data-i18n="plan_ai_li2">Списание по реальной стоимости токенов</li>
+          <li data-i18n="plan_ai_li3">Та же экономика, что в Space и Lab</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL -->
+<section>
+  <div class="wrap final">
+    <div class="rv">
+      <h2 data-i18n="final_title">Есть Dockerfile?<br/>Значит, уже можно деплоить.</h2>
+      <p class="sub2" data-i18n="final_sub">Одна команда — и твой контейнер живёт по HTTPS на инфраструктуре Mars.</p>
+      <a href="https://cloud.marsdot.uz/dash" class="btn btn-acc" style="margin-top:24px" data-i18n="cta_dashboard">Открыть дашборд</a>
+    </div>
+    <div class="rv">
+      <div class="term">
+        <div class="h"><b style="background:#FF5F57"></b><b style="background:#FEBC2E"></b><b style="background:#28C840"></b><span>~/todo-api</span></div>
+        <div class="b">
+          <span class="p">$ </span><span class="c">marshub cloud deploy --name todo-api</span><br/>
+          <span class="cm">build → push → issuing TLS…</span><br/>
+          <span class="ok">✓ live at</span> <span class="u">https://todo-api.marsdot.uz</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap r">
+    <a href="/" class="logo" style="font-size:16px;color:var(--ink)">mars<span class="d">.</span>cloud</a>
+    <div class="fl">
+      <a href="https://marshub.uz">MarshHub</a>
+      <a href="https://marsit.uz">Mars IT School</a>
+      <a href="https://cloud.marsdot.uz/dash" data-i18n="footer_dashboard">Дашборд</a>
+    </div>
+    <div data-i18n="footer_copy">© 2026 Mars IT School</div>
+  </div>
+</footer>
+
+<script>
+  // ── i18n ──────────────────────────────────────────────────────────────────
+  var I18N = {
+    ru: {
+      meta_title: "mars.cloud — любой Docker-контейнер в проде за минуту",
+      meta_desc: "Как Netlify, только для бэкенда. Есть Dockerfile — одна команда собирает образ, поднимает контейнер и отдаёт по HTTPS на name.marsdot.uz.",
+      nav_how: "Как работает",
+      nav_platform: "Что внутри",
+      nav_access: "Доступ", nav_guide: "Гайд",
+      nav_signin: "Войти",
+      hero_eyebrow: "Beta · контейнерное облако Mars",
+      hero_title: "Любой Docker-контейнер.<br/><span class=\"q\">В проде за минуту.</span>",
+      hero_sub: "Как Netlify — только не для статики, а для бэкенда. Есть <b>Dockerfile</b> — команда <code>marshub cloud deploy</code> собирает образ, поднимает контейнер и отдаёт по HTTPS на <b>name.marsdot.uz</b>.",
+      cta_dashboard: "Открыть дашборд",
+      cta_how: "Как это работает",
+      trust_build: "сборка → прод &lt; 60с",
+      trust_stack: "Python · Node · Go · боты",
+      pos_eyebrow: "Где это в Mars",
+      pos_title: "Статика — на MarshHub. Всё остальное — здесь.",
+      pos_sub: "MarshHub отдаёт статичные сайты. Как только нужен код, который <b style=\"color:var(--ink);font-weight:600\">крутится</b> — API, бот, очередь, база — это mars.cloud.",
+      pos_marshub_title: "Статичные сайты",
+      pos_marshub_desc: "HTML, CSS, JS, картинки. Залил папку — получил адрес. Бэкенда нет.",
+      pos_cloud_title: "Контейнеры, которые работают",
+      pos_cloud_desc: "Любой Dockerfile: процесс слушает порт, живёт постоянно, отвечает по HTTPS.",
+      chips_label: "Что запускают:",
+      chip_any: "любой Dockerfile",
+      how_eyebrow: "Конкретный пример",
+      how_title: "Три файла, одна команда.",
+      how_step1: "Кладёшь <b>Dockerfile</b> в корень проекта. Контейнер должен слушать порт из переменной <code style=\"background:var(--bg2);border:1px solid var(--line);padding:1px 5px;border-radius:5px\">$PORT</code>.",
+      how_step2: "Запускаешь <b>marshub cloud deploy</b>. Образ собирается и поднимается на сервере Mars — лимиты <b>256 МБ RAM</b>, <b>0.5 CPU</b>, изолированный контейнер.",
+      how_step3: "Получаешь <b>https://name.marsdot.uz</b>. Сертификат выпускается сам. Логи, рестарт, удаление — из CLI или дашборда.",
+      platform_eyebrow: "Что внутри",
+      platform_title: "Приложения, базы, ИИ — на одном аккаунте.",
+      cell_apps_title: "Приложения",
+      cell_apps_desc: "Любой образ с <code>Dockerfile</code>. Контейнер изолирован, наружу торчит только HTTPS-порт.",
+      cell_db_title: "Базы данных",
+      cell_db_desc: "Managed Pocketbase одной командой: SQLite + REST + realtime + авторизация и админка на <code>/_/</code>.",
+      cell_svc_title: "Сервисы",
+      cell_svc_desc: "Кубики для статики без бэкенда. Приём форм уже работает; уведомления и файловое хранилище — на подходе.",
+      cell_ai_desc: "OpenAI-совместимый эндпоинт через Token Factory. Оплата в Mars-коинах — без зарубежной карты.",
+      tag_running: "работает",
+      tag_growing: "растёт",
+      spec_notify: "notify · скоро",
+      spec_storage: "storage · скоро",
+      cli_title: "Весь сервис — из терминала.",
+      cli_deploy_comment: "       # собрать образ + поднять контейнер",
+      cli_ls_comment: "           # мои приложения и их адреса",
+      cli_logs_comment: "   # логи контейнера",
+      cli_restart_comment: "# перезапуск",
+      cli_rm_comment: "     # удалить приложение",
+      cli_db_create_comment: "   # база Pocketbase → name.db.marsdot.uz",
+      cli_db_ls_comment: "              # мои базы",
+      ai_term_comment: "· −3 coins · баланс 1 247",
+      ai_title: "ИИ из того же аккаунта.",
+      ai_sub: "Меняешь <code>base_url</code> на ai.marshub.uz — и любой OpenAI-клиент ходит в модели через Token Factory. Списание по реальной стоимости токенов.",
+      ai_feat_sdk: "OpenAI-совместимый — <b>работает с любым клиентом</b>",
+      ai_feat_coins: "оплата в Mars-коинах, <b>без зарубежной карты</b>",
+      ai_feat_log: "один баланс и единый лог расходов на все сервисы",
+      access_eyebrow: "Доступ",
+      access_title: "Бесплатно для учеников Mars.",
+      access_sub: "Облако открывается после статик-уровня — когда опубликовал хотя бы один сайт на MarshHub.",
+      plan_free_label: "Ученики и менторы",
+      plan_free_price: "Бесплатно",
+      plan_free_li1: "Приложения и базы данных",
+      plan_free_li2: "Свои поддомены marsdot.uz + HTTPS",
+      plan_free_li3: "До 10 приложений на аккаунт",
+      plan_free_li4: "Дашборд, логи, рестарт, удаление",
+      plan_ai_price: "Mars-коины",
+      plan_ai_li1: "Модели через Token Factory",
+      plan_ai_li2: "Списание по реальной стоимости токенов",
+      plan_ai_li3: "Та же экономика, что в Space и Lab",
+      final_title: "Есть Dockerfile?<br/>Значит, уже можно деплоить.",
+      final_sub: "Одна команда — и твой контейнер живёт по HTTPS на инфраструктуре Mars.",
+      footer_dashboard: "Дашборд",
+      footer_copy: "© 2026 Mars IT School"
+    },
+    uz: {
+      meta_title: "mars.cloud — har qanday Docker-konteyner bir daqiqada prodda",
+      meta_desc: "Netlify kabi, lekin backend uchun. Dockerfile bor — bitta buyruq image yaratadi, konteynerni ko'taradi va name.marsdot.uz'da HTTPS orqali beradi.",
+      nav_how: "Qanday ishlaydi",
+      nav_platform: "Nima bor",
+      nav_access: "Kirish huquqi", nav_guide: "Qo'llanma",
+      nav_signin: "Kirish",
+      hero_eyebrow: "Beta · Mars konteyner buluti",
+      hero_title: "Har qanday Docker-konteyner.<br/><span class=\"q\">Bir daqiqada prodda.</span>",
+      hero_sub: "Netlify kabi — faqat statika emas, backend uchun. <b>Dockerfile</b> bor — <code>marshub cloud deploy</code> buyrug'i image yaratadi, konteynerni ko'taradi va <b>name.marsdot.uz</b>'da HTTPS orqali beradi.",
+      cta_dashboard: "Dashboardni ochish",
+      cta_how: "Qanday ishlaydi",
+      trust_build: "build → prod &lt; 60s",
+      trust_stack: "Python · Node · Go · botlar",
+      pos_eyebrow: "Mars tizimida qayerda",
+      pos_title: "Statika — MarshHub'da. Qolgan hamma narsa — bu yerda.",
+      pos_sub: "MarshHub statik saytlarni beradi. Kod <b style=\"color:var(--ink);font-weight:600\">ishlashi</b> kerak bo'lsa — API, bot, navbat, baza — bu mars.cloud.",
+      pos_marshub_title: "Statik saytlar",
+      pos_marshub_desc: "HTML, CSS, JS, rasmlar. Papkani yukladingiz — manzil oldingiz. Backend yo'q.",
+      pos_cloud_title: "Ishlaydigan konteynerlar",
+      pos_cloud_desc: "Har qanday Dockerfile: jarayon portni tinglaydi, doim ishlaydi, HTTPS orqali javob beradi.",
+      chips_label: "Nimalar ishga tushiriladi:",
+      chip_any: "har qanday Dockerfile",
+      how_eyebrow: "Aniq misol",
+      how_title: "Uch fayl, bitta buyruq.",
+      how_step1: "<b>Dockerfile</b>'ni loyiha ildiziga qo'yasiz. Konteyner <code style=\"background:var(--bg2);border:1px solid var(--line);padding:1px 5px;border-radius:5px\">$PORT</code> o'zgaruvchisidan portni tinglashi kerak.",
+      how_step2: "<b>marshub cloud deploy</b>'ni ishga tushirasiz. Image Mars serverida yig'iladi va ko'tariladi — limitlar <b>256 MB RAM</b>, <b>0.5 CPU</b>, izolyatsiyalangan konteyner.",
+      how_step3: "<b>https://name.marsdot.uz</b> manzilini olasiz. Sertifikat avtomatik chiqariladi. Loglar, qayta ishga tushirish, o'chirish — CLI yoki dashboard orqali.",
+      platform_eyebrow: "Nima bor",
+      platform_title: "Ilovalar, bazalar, AI — bitta akkauntda.",
+      cell_apps_title: "Ilovalar",
+      cell_apps_desc: "<code>Dockerfile</code> bilan har qanday image. Konteyner izolyatsiyalangan, faqat HTTPS-port tashqariga chiqadi.",
+      cell_db_title: "Ma'lumotlar bazasi",
+      cell_db_desc: "Bitta buyruq bilan boshqariladigan Pocketbase: SQLite + REST + realtime + avtorizatsiya va <code>/_/</code>'dagi admin panel.",
+      cell_svc_title: "Servislar",
+      cell_svc_desc: "Backend'siz statika uchun kubiklar. Forma qabul qilish allaqachon ishlaydi; bildirishnomalar va fayl saqlash — yaqinda.",
+      cell_ai_desc: "Token Factory orqali OpenAI-mos endpoint. To'lov Mars-coinlarda — xorijiy kartasiz.",
+      tag_running: "ishlayapti",
+      tag_growing: "rivojlanmoqda",
+      spec_notify: "notify · tez kunda",
+      spec_storage: "storage · tez kunda",
+      cli_title: "Barcha servis — terminaldan.",
+      cli_deploy_comment: "       # image yig'ish + konteynerni ko'tarish",
+      cli_ls_comment: "           # mening ilovalarim va manzillar",
+      cli_logs_comment: "   # konteyner loglari",
+      cli_restart_comment: "# qayta ishga tushirish",
+      cli_rm_comment: "     # ilovani o'chirish",
+      cli_db_create_comment: "   # Pocketbase bazasi → name.db.marsdot.uz",
+      cli_db_ls_comment: "              # mening bazalarim",
+      ai_term_comment: "· −3 coins · balans 1 247",
+      ai_title: "AI — xuddi shu akkauntdan.",
+      ai_sub: "<code>base_url</code>'ni ai.marshub.uz'ga o'zgartiring — va har qanday OpenAI-mijoz Token Factory orqali modellarga boradi. Haqiqiy token narxida hisobdan chiqariladi.",
+      ai_feat_sdk: "OpenAI-mos — <b>har qanday mijoz bilan ishlaydi</b>",
+      ai_feat_coins: "Mars-coinlarda to'lov, <b>xorijiy kartasiz</b>",
+      ai_feat_log: "barcha servislar uchun bitta balans va xarajatlar logi",
+      access_eyebrow: "Kirish huquqi",
+      access_title: "O'quvchilar va mentorlar uchun bepul.",
+      access_sub: "Bulut statik darajadan keyin ochiladi — MarshHub'da kamida bitta sayt nashr qilganingizdan so'ng.",
+      plan_free_label: "O'quvchilar va mentorlar",
+      plan_free_price: "Bepul",
+      plan_free_li1: "Ilovalar va ma'lumotlar bazasi",
+      plan_free_li2: "O'z subdomenlaringiz marsdot.uz + HTTPS",
+      plan_free_li3: "Akkauntga 10 tagacha ilova",
+      plan_free_li4: "Dashboard, loglar, qayta ishga tushirish, o'chirish",
+      plan_ai_price: "Mars-coinlar",
+      plan_ai_li1: "Token Factory orqali modellar",
+      plan_ai_li2: "Haqiqiy token narxida hisobdan chiqarish",
+      plan_ai_li3: "Space va Lab'dagi bir xil iqtisodiyot",
+      final_title: "Dockerfile bormi?<br/>Demak, deploy qilish mumkin.",
+      final_sub: "Bitta buyruq — va sizning konteyneringiz Mars infratuzilmasida HTTPS orqali yashaydi.",
+      footer_dashboard: "Dashboard",
+      footer_copy: "© 2026 Mars IT School"
+    },
+    en: {
+      meta_title: "mars.cloud — any Docker container in production in a minute",
+      meta_desc: "Like Netlify, but for backends. Have a Dockerfile? One command builds the image, starts the container, and serves it over HTTPS at name.marsdot.uz.",
+      nav_how: "How it works",
+      nav_platform: "What's inside",
+      nav_access: "Access", nav_guide: "Guide",
+      nav_signin: "Sign in",
+      hero_eyebrow: "Beta · Mars container cloud",
+      hero_title: "Any Docker container.<br/><span class=\"q\">In production in a minute.</span>",
+      hero_sub: "Like Netlify — but for backends, not static files. Have a <b>Dockerfile</b>? <code>marshub cloud deploy</code> builds the image, starts the container, and serves it over HTTPS at <b>name.marsdot.uz</b>.",
+      cta_dashboard: "Open dashboard",
+      cta_how: "How it works",
+      trust_build: "build → prod &lt; 60s",
+      trust_stack: "Python · Node · Go · bots",
+      pos_eyebrow: "Where this fits in Mars",
+      pos_title: "Static — on MarshHub. Everything else — here.",
+      pos_sub: "MarshHub serves static sites. The moment you need code that <b style=\"color:var(--ink);font-weight:600\">runs</b> — an API, bot, queue, database — that's mars.cloud.",
+      pos_marshub_title: "Static sites",
+      pos_marshub_desc: "HTML, CSS, JS, images. Upload a folder, get a URL. No backend.",
+      pos_cloud_title: "Containers that run",
+      pos_cloud_desc: "Any Dockerfile: process listens on a port, stays alive, responds over HTTPS.",
+      chips_label: "What people run:",
+      chip_any: "any Dockerfile",
+      how_eyebrow: "Concrete example",
+      how_title: "Three files, one command.",
+      how_step1: "Put your <b>Dockerfile</b> in the project root. The container must listen on the port from the <code style=\"background:var(--bg2);border:1px solid var(--line);padding:1px 5px;border-radius:5px\">$PORT</code> variable.",
+      how_step2: "Run <b>marshub cloud deploy</b>. The image is built and started on Mars servers — limits: <b>256 MB RAM</b>, <b>0.5 CPU</b>, isolated container.",
+      how_step3: "You get <b>https://name.marsdot.uz</b>. TLS certificate is issued automatically. Logs, restart, delete — from CLI or dashboard.",
+      platform_eyebrow: "What's inside",
+      platform_title: "Apps, databases, AI — one account.",
+      cell_apps_title: "Apps",
+      cell_apps_desc: "Any image with a <code>Dockerfile</code>. Container is isolated, only the HTTPS port is exposed.",
+      cell_db_title: "Databases",
+      cell_db_desc: "Managed Pocketbase in one command: SQLite + REST + realtime + auth and admin UI at <code>/_/</code>.",
+      cell_svc_title: "Services",
+      cell_svc_desc: "Primitives for static sites without a backend. Form handling is live; notifications and file storage are coming soon.",
+      cell_ai_desc: "OpenAI-compatible endpoint via Token Factory. Pay in Mars coins — no foreign card needed.",
+      tag_running: "running",
+      tag_growing: "growing",
+      spec_notify: "notify · soon",
+      spec_storage: "storage · soon",
+      cli_title: "The whole service — from the terminal.",
+      cli_deploy_comment: "       # build image + start container",
+      cli_ls_comment: "           # my apps and their URLs",
+      cli_logs_comment: "   # container logs",
+      cli_restart_comment: "# restart",
+      cli_rm_comment: "     # delete app",
+      cli_db_create_comment: "   # Pocketbase database → name.db.marsdot.uz",
+      cli_db_ls_comment: "              # my databases",
+      ai_term_comment: "· −3 coins · balance 1,247",
+      ai_title: "AI from the same account.",
+      ai_sub: "Change <code>base_url</code> to ai.marshub.uz — and any OpenAI client routes through Token Factory. Charged at real token cost.",
+      ai_feat_sdk: "OpenAI-compatible — <b>works with any client</b>",
+      ai_feat_coins: "pay in Mars coins, <b>no foreign card needed</b>",
+      ai_feat_log: "one balance and unified spending log across all services",
+      access_eyebrow: "Access",
+      access_title: "Free for Mars students.",
+      access_sub: "Cloud unlocks after the static tier — once you've published at least one site on MarshHub.",
+      plan_free_label: "Students & mentors",
+      plan_free_price: "Free",
+      plan_free_li1: "Apps and databases",
+      plan_free_li2: "Your own marsdot.uz subdomains + HTTPS",
+      plan_free_li3: "Up to 10 apps per account",
+      plan_free_li4: "Dashboard, logs, restart, delete",
+      plan_ai_price: "Mars coins",
+      plan_ai_li1: "Models via Token Factory",
+      plan_ai_li2: "Charged at real token cost",
+      plan_ai_li3: "Same economy as Space and Lab",
+      final_title: "Have a Dockerfile?<br/>Then you're ready to deploy.",
+      final_sub: "One command — and your container is live over HTTPS on Mars infrastructure.",
+      footer_dashboard: "Dashboard",
+      footer_copy: "© 2026 Mars IT School"
+    }
+  };
+
+  var LANG = localStorage.getItem('mc_lang');
+  if (!['ru','uz','en'].includes(LANG)) {
+    var n = (navigator.language || 'ru').slice(0, 2);
+    LANG = n === 'uz' ? 'uz' : n === 'en' ? 'en' : 'ru';
+  }
+
+  function t(k) { return (I18N[LANG] && I18N[LANG][k]) || I18N.ru[k] || k; }
+
+  function applyI18n() {
+    document.querySelectorAll('[data-i18n]').forEach(function(el) {
+      el.innerHTML = t(el.getAttribute('data-i18n'));
+    });
+    document.querySelectorAll('[data-i18n-ph]').forEach(function(el) {
+      el.setAttribute('placeholder', t(el.getAttribute('data-i18n-ph')));
+    });
+    document.documentElement.lang = LANG;
+    document.title = t('meta_title');
+    var metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc) metaDesc.setAttribute('content', t('meta_desc'));
+    var ogTitle = document.querySelector('meta[property="og:title"]');
+    if (ogTitle) ogTitle.setAttribute('content', t('meta_title'));
+    var ogDesc = document.querySelector('meta[property="og:description"]');
+    if (ogDesc) ogDesc.setAttribute('content', t('meta_desc'));
+    document.querySelectorAll('.lang button').forEach(function(b) {
+      b.classList.toggle('on', b.getAttribute('data-lang') === LANG);
+    });
+  }
+
+  function setLang(l) { LANG = l; localStorage.setItem('mc_lang', l); applyI18n(); }
+
+  document.querySelectorAll('.lang button').forEach(function(b) {
+    b.addEventListener('click', function() { setLang(b.getAttribute('data-lang')); });
+  });
+
+  applyI18n();
+
+  // ── typing animation ──────────────────────────────────────────────────────
+  (function(){
+    var el=document.getElementById("ty"),tb=document.getElementById("tb"),cmd="marshub cloud deploy --name todo-api",i=0;
+    function tick(){
+      if(i<=cmd.length){el.textContent=cmd.slice(0,i++);setTimeout(tick,46);}
+      else{
+        var c=tb.querySelector(".cur");if(c)c.remove();
+        var o=document.createElement("div");o.style.marginTop="6px";
+        o.innerHTML='<span class="cm">build → push → issuing TLS…</span><br/><span class="ok">✓ live at</span> <span class="u">https://todo-api.marsdot.uz</span>';
+        tb.appendChild(o);
+      }
+    }
+    setTimeout(tick,650);
+  })();
+
+  // ── reveal observer ───────────────────────────────────────────────────────
+  document.documentElement.classList.add("js");
+  function revealAll(){document.querySelectorAll(".rv").forEach(function(n){n.classList.add("in");});}
+  if("IntersectionObserver" in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){
+      e.target.classList.add("in");io.unobserve(e.target);}});},{threshold:.08,rootMargin:"0px 0px -8% 0px"});
+    document.querySelectorAll(".rv").forEach(function(n,i){n.style.transitionDelay=(i%3*.06)+"s";io.observe(n);});
+    setTimeout(revealAll,2600);
+  } else { revealAll(); }
+</script>
+</body>
+</html>
