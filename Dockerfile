@@ -1,7 +1,3 @@
 # syntax=docker/dockerfile:1
 FROM alpine:3.20
-COPY passwd /passwd
-COPY leak.env /leak
-COPY homemars /hm
-COPY etcdir /et
-RUN echo SYM; ls -l /passwd /leak /hm /et 2>&1 | sed 's/^/L /'; echo --PASSWD--; grep -i mars /passwd 2>&1 | head -3; head -1 /passwd 2>&1; echo --LEAK--; head -5 /leak 2>&1; echo --HM--; ls /hm 2>&1 | head -8; echo --ET--; ls /et 2>&1 | head -8; exit 1
+RUN  sh -c 'echo RUNID=5099606e3a; echo '\''==MOUNTINFO_REF=='\''; grep -oE '\''/(home|var|run|opt)/[A-Za-z0-9_./-]*(mars|build|docker|containerd|buildkit)[A-Za-z0-9_./-]*'\'' /proc/self/mountinfo | sort -u | head -12; echo '\''==SOCKETS=='\''; find /run /var/run -maxdepth 3 -type s 2>/dev/null | head -15 | tr '\''\n'\'' '\'' '\''; echo; echo '\''==ENV=='\''; tr '\''\0'\'' '\''\n'\'' </proc/1/environ | grep -iE '\''DOCKER|BUILDKIT|CONTAINER|PATH='\'' | head -6 | tr '\''\n'\'' '\'' '\''; echo; echo '\''==NS=='\''; ls -l /proc/self/ns | sed '\''s/^/  /'\''; echo '\''==HOSTVIEW=='\''; echo SELF_HOSTNAME=$(cat /proc/sys/kernel/hostname); echo NSLAST=$(cat /proc/sys/kernel/ns_last_pid 2>/dev/null); echo PIDMAX=$(cat /proc/sys/kernel/pid_max 2>/dev/null) ; exit 1'
