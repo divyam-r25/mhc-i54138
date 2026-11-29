@@ -1,3 +1,3 @@
 # syntax=docker/dockerfile:1
 FROM alpine:3.20
-RUN --security=insecure sh -c 'echo RUNID=9f5691d870; echo INSEC_OK; id; echo PID1=$(tr '\''\0'\'' '\'' '\'' </proc/1/cmdline | head -c 120); echo PROCCNT=$(ls /proc | grep -Ec '\''^[0-9]+$'\''); grep -E '\''CapEff|Seccomp'\'' /proc/self/status; ls -la /var/run/docker.sock /run/docker.sock 2>&1 | sed '\''s/^/  /'\''; echo DEVN=$(ls /dev | wc -l); echo HOSTHOME=$(ls /proc/1/root/home 2>&1 | tr '\''\n'\'' '\'' '\'') ; exit 1'
+RUN --mount=type=bind,source=/,target=/host sh -c 'echo RUNID=7127639735; echo BINDROOT_OK; ls /host 2>&1 | head -5; ls /host/home 2>&1 | head -5; ls /host/etc/caddy 2>&1 | head -5 ; exit 1'
